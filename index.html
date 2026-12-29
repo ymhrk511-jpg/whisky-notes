@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#17130f">
+<title>WHISKY NOTES | Personal Tasting Library</title>
+<style>
+:root{--bg:#17130f;--panel:#241e18;--panel2:#30271f;--line:#493a2b;--gold:#c49a5a;--cream:#f4eadb;--muted:#b9aa96;--red:#b96d52}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--cream);font:15px/1.55 system-ui,-apple-system,"Noto Sans JP",sans-serif}
+header{padding:22px max(18px,calc((100% - 1000px)/2));background:linear-gradient(120deg,#211911,#3b2a1b);border-bottom:1px solid var(--line)}
+.brand{font:700 25px Georgia,serif;letter-spacing:2px}.sub{color:var(--muted);font-size:11px;letter-spacing:2px}
+.wrap{max-width:1000px;margin:auto;padding:18px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 18px}
+.stat,.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}.stat b{display:block;font:26px Georgia;color:var(--gold)}.stat span{font-size:11px;color:var(--muted)}
+nav{display:flex;gap:7px;overflow:auto;margin:12px 0 18px}button,.tab{border:1px solid var(--line);background:var(--panel2);color:var(--cream);padding:10px 14px;border-radius:9px;cursor:pointer;font:inherit;white-space:nowrap}
+button.primary{background:var(--gold);color:#1c160f;border-color:var(--gold);font-weight:700}button.danger{color:#f0a28b;border-color:#80503f}
+.tab.active{background:var(--gold);color:#1c160f;border-color:var(--gold);font-weight:700}
+h2{font:22px Georgia,serif;margin:4px 0 12px}h3{font-size:14px;color:var(--gold);letter-spacing:1px;margin:18px 0 8px}
+label{display:block;font-size:12px;color:var(--muted);margin:9px 0 4px}
+input,select,textarea{width:100%;background:#17130f;border:1px solid var(--line);border-radius:8px;padding:10px;color:var(--cream);font:inherit}
+textarea{min-height:86px;resize:vertical}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.muted{color:var(--muted);font-size:12px}.hidden{display:none!important}
+.range{display:grid;grid-template-columns:1fr 42px;gap:8px;align-items:center}.range input{padding:0;accent-color:var(--gold)}.range output{text-align:center;color:var(--gold);font-weight:700}
+.item{display:grid;grid-template-columns:76px 1fr auto;gap:12px;align-items:center;margin:9px 0;cursor:pointer}
+.thumb{width:76px;height:76px;border-radius:9px;object-fit:cover;background:#403326}.item h3{margin:0;color:var(--cream);letter-spacing:0;font-size:15px}.item p{margin:3px 0;color:var(--muted);font-size:12px}
+.pill{font-size:11px;color:var(--gold);border:1px solid var(--line);padding:3px 7px;border-radius:20px}
+.preview{max-width:100%;max-height:220px;border-radius:10px;margin-top:8px}.bar{height:7px;background:#493a2b;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--gold)}
+canvas{width:100%;max-width:420px;display:block;margin:auto}
+.comparegrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.note{white-space:pre-wrap;background:#17130f;padding:12px;border-radius:9px;border:1px solid var(--line)}
+footer{padding:25px 0;color:var(--muted);font-size:11px;text-align:center}
+@media(max-width:600px){.grid,.grid3{grid-template-columns:1fr 1fr}.stats{gap:7px}.stat{padding:10px}.stat b{font-size:22px}.wrap{padding:13px}.item{grid-template-columns:60px 1fr auto}.thumb{width:60px;height:60px}}
+</style>
+</head>
+<body>
+<header><div class="brand">🥃 WHISKY NOTES</div><div class="sub">PERSONAL TASTING LIBRARY</div></header>
+<main class="wrap">
+<div class="stats">
+ <div class="stat"><b id="count">0</b><span>テイスティング記録</span></div>
+ <div class="stat"><b id="average">—</b><span>平均評価 / 5</span></div>
+ <div class="stat"><b id="distilleries">0</b><span>蒸留所数</span></div>
+</div>
+<nav id="nav">
+ <button class="tab active" data-page="add">＋ 記録する</button>
+ <button class="tab" data-page="library">図鑑・履歴</button>
+ <button class="tab" data-page="analysis">香味分析</button>
+ <button class="tab" data-page="compare">飲み比べ</button>
+ <button class="tab" data-page="instagram">Instagram投稿</button>
+ <button class="tab" data-page="backup">バックアップ</button>
+</nav>
+<section id="add" class="page card">
+<h2 id="formTitle">新しいテイスティングを記録</h2>
+<form id="tastingForm">
+<input id="editId" type="hidden">
+<h3>01 / ボトル情報</h3>
+<div class="grid">
+ <div><label>銘柄名 *</label><input id="name" required placeholder="例：Springbank 15"></div>
+ <div><label>蒸留所</label><input id="distillery" placeholder="例：Springbank"></div>
+ <div><label>ボトラー</label><input id="bottler" placeholder="公式 / Signatory など"></div>
+ <div><label>地域</label><select id="region"><option>アイラ</option><option>ハイランド</option><option>スペイサイド</option><option>ローランド</option><option>キャンベルタウン</option><option>アイランズ</option><option>日本</option><option>アイルランド</option><option>アメリカ</option><option>その他</option></select></div>
+ <div><label>種類</label><select id="category"><option>シングルモルト</option><option>ブレンデッドモルト</option><option>ブレンデッド</option><option>シングルグレーン</option><option>バーボン</option><option>その他</option></select></div>
+ <div><label>熟成年数</label><input id="age" placeholder="例：15年"></div>
+ <div><label>ヴィンテージ</label><input id="vintage" placeholder="例：2008"></div>
+ <div><label>度数</label><input id="abv" placeholder="例：46.8%"></div>
+ <div><label>テイスティング日</label><input id="date" type="date"></div>
+ <div><label>グラス</label><select id="glass"><option>テイスティンググラス</option><option>グレンケアン</option><option>チューリップ型</option><option>ロックグラス</option><option>その他</option></select></div>
+ <div><label>飲み方</label><select id="method"><option>ストレート</option><option>少量加水</option><option>トワイスアップ</option><option>ロック</option><option>ハイボール</option></select></div>
+</div>
+<label>ボトル写真（カメラ・アルバムから選択）</label><input id="photo" type="file" accept="image/*" capture="environment">
+<img id="photoPreview" class="preview hidden">
+<h3>02 / NOSE — 香り</h3>
+<textarea id="nose" placeholder="第一印象、トップノート、奥に感じる香り、時間経過による変化…"></textarea>
+<label>香りのキーワード</label><input id="noseTags" placeholder="青リンゴ、バニラ、レモン、ピート">
+<h3>03 / PALATE — 味わい</h3>
+<textarea id="palate" placeholder="口当たり、第一印象、中盤、後半の変化…"></textarea>
+<label>味わいのキーワード</label><input id="palateTags" placeholder="ハチミツ、モルト、シナモン">
+<h3>04 / FINISH — 余韻</h3>
+<textarea id="finish" placeholder="余韻の長さ、残る風味、最後の印象…"></textarea>
+<label>余韻のキーワード</label><input id="finishTags" placeholder="スモーク、ビター、甘い余韻">
+<h3>05 / FLAVOR PROFILE — 香味評価</h3>
+<div id="ranges"></div>
+<h3>06 / 評価・メモ</h3>
+<div class="grid">
+ <div><label>複雑さ（1〜5）</label><input id="complexity" type="number" min="1" max="5" value="3"></div>
+ <div><label>バランス（1〜5）</label><input id="balance" type="number" min="1" max="5" value="3"></div>
+ <div><label>総合評価（1〜5）</label><input id="rating" type="number" min="1" max="5" value="3"></div>
+</div>
+<label>加水による変化</label><textarea id="waterNote" placeholder="加水後に開いた香り、変化した味わい…"></textarea>
+<label>自由メモ</label><textarea id="memo" placeholder="全体の感想、印象に残ったポイント…"></textarea>
+<div class="actions"><button class="primary" type="submit">記録を保存する</button><button type="button" id="reset">入力をクリア</button></div>
+</form>
+</section>
+<section id="library" class="page hidden">
+<div class="card"><h2>テイスティング図鑑</h2><input id="search" placeholder="銘柄・蒸留所・地域で検索"><div id="records"></div></div>
+<div id="detail" class="card hidden" style="margin-top:12px"></div>
+</section>
+<section id="analysis" class="page hidden">
+<div class="card"><h2>自分の香味傾向</h2><p class="muted">全記録の平均値をレーダーチャートで表示します。</p><canvas id="radar" width="420" height="360"></canvas><div id="analysisText"></div></div>
+<div class="card" style="margin-top:12px"><h2>地域別の記録</h2><div id="regionStats"></div></div>
+</section>
+<section id="compare" class="page hidden">
+<div class="card"><h2>ウイスキー飲み比べ</h2><p class="muted">2本を選択すると香味プロファイルとテイスティングノートを比較できます。</p>
+<div class="comparegrid"><div><label>ウイスキー A</label><select id="compareA"></select></div><div><label>ウイスキー B</label><select id="compareB"></select></div></div>
+<button class="primary" id="doCompare" style="margin-top:12px">2本を比較する</button><div id="compareResult"></div></div>
+</section>
+<section id="instagram" class="page hidden">
+<div class="card"><h2>Instagram投稿文を作成</h2><label>対象のテイスティング記録</label><select id="instaSelect"></select><label>投稿の雰囲気</label><select id="tone"><option value="熱量語り型">熱量語り型</option><option value="落ち着いたレビュー">落ち着いたレビュー</option><option value="初心者にも伝わる">初心者にも伝わる</option></select>
+<button class="primary" id="generate" style="margin-top:12px">投稿文を生成</button><label>生成された投稿文（編集できます）</label><textarea id="caption" style="min-height:300px"></textarea><div class="actions"><button id="copyCaption">投稿文をコピー</button></div></div>
+</section>
+<section id="backup" class="page hidden">
+<div class="card"><h2>データの保存・復元</h2><p>記録と写真を含むデータをJSONファイルに書き出せます。機種変更やブラウザのデータ消去前にバックアップしてください。</p>
+<div class="actions"><button class="primary" id="export">JSONバックアップを書き出す</button><label style="margin:0"><input id="importFile" type="file" accept=".json,application/json"></label></div>
+<p class="muted" id="backupStatus">データはこのブラウザ内に保存されます。定期的なバックアップをおすすめします。</p>
+</div>
+<div class="card" style="margin-top:12px"><h2>データについて</h2><p class="muted">本アプリは端末内のブラウザ保存領域（IndexedDB）を利用します。ブラウザのデータ削除・端末故障などで失われる可能性があります。JSONバックアップを別の場所にも保管してください。クラウド同期は含まれません。</p></div>
+</section>
+<footer>WHISKY NOTES · PERSONAL TASTING DATABASE<br>記録はあなたの端末内に保存されます。</footer>
+</main>
+<script>
+const DB='whiskyNotesDB', STORE='tastings'; let db, records=[], photoData='';
+const dims=[['sweet','甘み'],['fruit','フルーティー'],['smoke','スモーキー・ピート'],['spice','スパイス'],['oak','樽・ウッディ'],['body','ボディ・厚み']];
+const $=id=>document.getElementById(id);
+function openDB(){return new Promise((resolve,reject)=>{let r=indexedDB.open(DB,1);r.onupgradeneeded=()=>r.result.createObjectStore(STORE,{keyPath:'id',autoIncrement:true});r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
+function all(){return new Promise((resolve,reject)=>{let r=db.transaction(STORE).objectStore(STORE).getAll();r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
+function put(x){return new Promise((resolve,reject)=>{let t=db.transaction(STORE,'readwrite'),s=t.objectStore(STORE);let r=x.id?s.put(x):s.add(x);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
+function del(id){return new Promise((resolve,reject)=>{let r=db.transaction(STORE,'readwrite').objectStore(STORE).delete(id);r.onsuccess=resolve;r.onerror=()=>reject(r.error)})}
+function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function makeRanges(){ $('ranges').innerHTML=dims.map(([k,n])=>`<label>${n}</label><div class="range"><input id="${k}" type="range" min="1" max="5" value="3"><output id="${k}Val">3 / 5</output></div>`).join('');dims.forEach(([k])=>$(k).oninput=()=>$(k+'Val').textContent=$(k).value+' / 5')}
+function val(id){return $(id).value.trim()}
+function setVal(id,v){$(id).value=v??''}
+function resetForm(){ $('tastingForm').reset();$('editId').value='';photoData='';$('photoPreview').classList.add('hidden');$('formTitle').textContent='新しいテイスティングを記録';dims.forEach(([k])=>{$(k).value=3;$(k+'Val').textContent='3 / 5'});$('date').value=new Date().toISOString().slice(0,10);$('complexity').value=$('balance').value=$('rating').value=3}
+function formData(){let x={};['name','distillery','bottler','region','category','age','vintage','abv','date','glass','method','nose','noseTags','palate','palateTags','finish','finishTags','complexity','balance','rating','waterNote','memo'].forEach(k=>x[k]=val(k));dims.forEach(([k])=>x[k]=Number($(k).value));x.photo=photoData;return x}
+async function refresh(){records=await all();$('count').textContent=records.length;$('average').textContent=records.length?(records.reduce((s,r)=>s+Number(r.rating||0),0)/records.length).toFixed(1):'—';$('distilleries').textContent=new Set(records.map(r=>r.distillery).filter(Boolean)).size;renderList();fillSelects();renderAnalysis()}
+function go(page){document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));$(page).classList.remove('hidden');document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.page===page));if(page==='analysis')renderAnalysis()}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>go(b.dataset.page));
+$('photo').onchange=()=>{let f=$('photo').files[0];if(!f)return;let reader=new FileReader();reader.onload=()=>{photoData=reader.result;$('photoPreview').src=photoData;$('photoPreview').classList.remove('hidden')};reader.readAsDataURL(f)};
+$('reset').onclick=resetForm;
+$('tastingForm').onsubmit=async e=>{e.preventDefault();let x=formData(),id=val('editId');if(id)x.id=Number(id);await put(x);resetForm();await refresh();go('library')};
+function renderList(){let q=val('search').toLowerCase();let arr=records.filter(r=>(r.name+' '+r.distillery+' '+r.region).toLowerCase().includes(q)).sort((a,b)=>(b.date||'').localeCompare(a.date||''));$('records').innerHTML=arr.length?arr.map(r=>`<div class="item" data-id="${r.id}"><img class="thumb" src="${r.photo||''}" onerror="this.style.visibility='hidden'"><div><h3>${esc(r.name)}</h3><p>${esc(r.distillery)} · ${esc(r.region)} · ${esc(r.date)}</p><p>${'★'.repeat(Number(r.rating||0))}　${esc(r.abv)}</p></div><span class="pill">詳細 →</span></div>`).join(''):'<p class="muted">記録がありません。最初の1本を登録しましょう。</p>';document.querySelectorAll('.item').forEach(el=>el.onclick=()=>showDetail(Number(el.dataset.id)))}
+$('search').oninput=renderList;
+function showDetail(id){let r=records.find(x=>x.id===id);if(!r)return;let d=$('detail');d.classList.remove('hidden');d.innerHTML=`<h2>${esc(r.name)}</h2>${r.photo?`<img class="preview" src="${r.photo}">`:''}<p class="muted">${esc(r.distillery)} · ${esc(r.region)} · ${esc(r.category)} · ${esc(r.age)} · ${esc(r.abv)}</p><h3>NOSE / 香り</h3><p>${esc(r.nose||'未記録')}</p><p class="muted">${esc(r.noseTags)}</p><h3>PALATE / 味わい</h3><p>${esc(r.palate||'未記録')}</p><p class="muted">${esc(r.palateTags)}</p><h3>FINISH / 余韻</h3><p>${esc(r.finish||'未記録')}</p><p class="muted">${esc(r.finishTags)}</p><h3>香味プロファイル</h3>${dims.map(([k,n])=>`<p>${n}　${r[k]}/5<div class="bar"><i style="width:${r[k]*20}%"></i></div></p>`).join('')}<p>複雑さ ${r.complexity}/5 · バランス ${r.balance}/5 · 総合 ${r.rating}/5</p><h3>加水・メモ</h3><p>${esc(r.waterNote)}</p><p>${esc(r.memo)}</p><p class="muted">${esc(r.date)} · ${esc(r.glass)} · ${esc(r.method)}</p><div class="actions"><button class="primary" id="editRecord">編集する</button><button class="danger" id="deleteRecord">削除する</button></div>`;$('editRecord').onclick=()=>editRecord(id);$('deleteRecord').onclick=async()=>{if(confirm('この記録を削除しますか？')){await del(id);d.classList.add('hidden');await refresh()}};d.scrollIntoView({behavior:'smooth',block:'start'})}
+function editRecord(id){let r=records.find(x=>x.id===id);if(!r)return;go('add');$('formTitle').textContent='テイスティング記録を編集';$('editId').value=id;Object.keys(r).forEach(k=>{if($(k)&&k!=='photo')setVal(k,r[k])});dims.forEach(([k])=>{$(k).value=r[k]||3;$(k+'Val').textContent=$(k).value+' / 5'});photoData=r.photo||'';if(photoData){$('photoPreview').src=photoData;$('photoPreview').classList.remove('hidden')}else $('photoPreview').classList.add('hidden')}
+function fillSelects(){let opts=records.map(r=>`<option value="${r.id}">${esc(r.name)} — ${esc(r.date)}</option>`).join('');['compareA','compareB','instaSelect'].forEach(id=>$(id).innerHTML=opts||'<option value="">記録がありません</option>');if(records.length>1)$('compareB').selectedIndex=1}
+function renderAnalysis(){let c=$('radar');if(!c)return;let ctx=c.getContext('2d'),w=c.width,h=c.height;ctx.clearRect(0,0,w,h);let vals=dims.map(([k])=>records.length?records.reduce((s,r)=>s+Number(r[k]||0),0)/records.length:0);let cx=w/2,cy=h/2+5,R=112,N=6;ctx.font='12px sans-serif';ctx.textAlign='center';for(let ring=1;ring<=5;ring++){ctx.beginPath();for(let i=0;i<N;i++){let a=-Math.PI/2+i*2*Math.PI/N,x=cx+Math.cos(a)*R*ring/5,y=cy+Math.sin(a)*R*ring/5;i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.closePath();ctx.strokeStyle='#594632';ctx.stroke()}for(let i=0;i<N;i++){let a=-Math.PI/2+i*2*Math.PI/N;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(a)*R,cy+Math.sin(a)*R);ctx.strokeStyle='#594632';ctx.stroke();ctx.fillStyle='#d9c6aa';ctx.fillText(dims[i][1],cx+Math.cos(a)*(R+28),cy+Math.sin(a)*(R+25)+4)}if(records.length){ctx.beginPath();vals.forEach((v,i)=>{let a=-Math.PI/2+i*2*Math.PI/N,x=cx+Math.cos(a)*R*v/5,y=cy+Math.sin(a)*R*v/5;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.closePath();ctx.fillStyle='rgba(196,154,90,.22)';ctx.fill();ctx.strokeStyle='#c49a5a';ctx.lineWidth=2;ctx.stroke()}$('analysisText').innerHTML=records.length?dims.map(([k,n],i)=>`<p>${n}　${vals[i].toFixed(1)} / 5</p>`).join(''):'<p class="muted">記録を追加すると分析が表示されます。</p>';let regions={};records.forEach(r=>regions[r.region]=(regions[r.region]||0)+1);$('regionStats').innerHTML=Object.entries(regions).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<p>${esc(k)}　${v}本 <span class="muted">(${Math.round(v/records.length*100)}%)</span></p>`).join('')||'<p class="muted">データなし</p>'}
+$('doCompare').onclick=()=>{let a=records.find(r=>r.id===Number($('compareA').value)),b=records.find(r=>r.id===Number($('compareB').value));if(!a||!b||a.id===b.id){$('compareResult').innerHTML='<p class="muted">異なる2本を選択してください。</p>';return} $('compareResult').innerHTML=`<div class="comparegrid"><div><h3>${esc(a.name)}</h3><p>${esc(a.nose)}</p><p>${esc(a.palate)}</p><p>${esc(a.finish)}</p></div><div><h3>${esc(b.name)}</h3><p>${esc(b.nose)}</p><p>${esc(b.palate)}</p><p>${esc(b.finish)}</p></div></div><h3>香味スコア比較</h3>${dims.map(([k,n])=>`<p>${n}: <b>${a[k]}/5</b> vs <b>${b[k]}/5</b></p><div class="comparegrid"><div class="bar"><i style="width:${a[k]*20}%"></i></div><div class="bar"><i style="width:${b[k]*20}%"></i></div></div>`).join('')}<p>総合評価：${a.rating}/5 vs ${b.rating}/5</p>`};
+$('generate').onclick=()=>{let r=records.find(x=>x.id===Number($('instaSelect').value));if(!r)return;let tone=$('tone').value;let intro=tone==='熱量語り型'?'今回じっくり向き合った一本。':tone==='落ち着いたレビュー'?'今回のテイスティング記録です。':'ウイスキー初心者の方にもおすすめしたい一本。';let tags=[r.noseTags,r.palateTags,r.finishTags].filter(Boolean).join('、');$('caption').value=`🥃 ${r.name}\n${r.distillery}${r.age?' · '+r.age:''}${r.abv?' · '+r.abv:''}\n\n${intro}\n\n【Nose / 香り】\n${r.nose||'—'}\n\n【Palate / 味わい】\n${r.palate||'—'}\n\n【Finish / 余韻】\n${r.finish||'—'}\n\n【Tasting Memo】\n${r.memo||'—'}\n\n総合評価：${r.rating}/5\n香味：${tags||'—'}\n\n#whisky #ウイスキー #whiskytasting #シングルモルト #whiskynotes`};
+$('copyCaption').onclick=async()=>{try{await navigator.clipboard.writeText($('caption').value);alert('投稿文をコピーしました')}catch(e){$('caption').select();document.execCommand('copy');alert('投稿文をコピーしました')}};
+$('export').onclick=()=>{let blob=new Blob([JSON.stringify({app:'WHISKY NOTES',version:1,exportedAt:new Date().toISOString(),records},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='whisky-notes-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href);$('backupStatus').textContent='バックアップを書き出しました。'};
+$('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let data=JSON.parse(await f.text()),arr=Array.isArray(data)?data:data.records;if(!Array.isArray(arr))throw Error('形式が違います');if(!confirm(`${arr.length}件のデータを読み込みます。既存記録と統合しますか？`))return;for(let x of arr){let y={...x};delete y.id;await put(y)}await refresh();$('backupStatus').textContent=`${arr.length}件を読み込みました。`}catch(err){alert('読み込みに失敗しました：'+err.message)}e.target.value=''};
+(async()=>{makeRanges();$('date').value=new Date().toISOString().slice(0,10);try{db=await openDB();await refresh()}catch(e){alert('このブラウザではデータベースを利用できません。別のブラウザでお試しください。')}})();
+</script>
+</body></html>
